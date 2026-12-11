@@ -36,13 +36,15 @@ non-trivial subpackages:
   `JsonDateSerializer`, `MapKeyValidator`)
 - `extensions/useractivity/` — `helpers/` (`UserActivityHelper`)
 
-Neither has a `knowledge.yaml` unit. Note there *is* a repo-local Claude skill directory,
-`.claude/skills/whydah-typelib-useractivity-extension/`, that was presumably meant to document the
-useractivity extension for Claude Code — but as of this writing that directory is **empty** (no
-`SKILL.md` inside it), so useractivity has neither KCP coverage nor a populated skill. If you're
-adding KCP coverage for `extensions/`, treat it as two units (`crmcustomer`, `useractivity`), not
-one — they have no package-level relationship to each other, only to the parent `extensions`
-namespace.
+Neither has a `knowledge.yaml` **unit** (a `units[]` entry mapping to its package path under
+`src/main/java/net/whydah/sso/extensions/...`). Both do have a populated repo-local Claude skill
+(`whydah-typelib-crmcustomer-extension`, `whydah-typelib-useractivity-extension`), and both skills
+are themselves registered in `knowledge.yaml` as `kind: skill` entries (`skill-crmcustomer-extension`,
+`skill-useractivity-extension`) — so `extensions/` has skill-level documentation and KCP skill
+coverage, just no `units[]` entry treating the two subpackages as indexable content units the way
+`user-types`/`application-types`/etc. are. If you're adding that unit-level coverage for
+`extensions/`, treat it as two units (`crmcustomer`, `useractivity`), not one — they have no
+package-level relationship to each other, only to the parent `extensions` namespace.
 
 ## Gap: `version` and `updated` are stale, and nothing catches it
 
