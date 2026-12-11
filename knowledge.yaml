@@ -58,6 +58,217 @@ units:
   audience: [developer, agent]
   validated: "2026-03-15"
   triggers: [DDD, domain driven, value object, entity, aggregate]
+# Repo-specific skills (kind: skill, SPEC.md §4.3 "kind: skill", v0.26+). These units
+# use the current spec's field names (path/kind/intent/scope/audience/triggers), the
+# same shape as the `units` list above — added by hand-editing (no kcp-forge or similar
+# regeneration tool is documented in this repo or its CLAUDE.md).
+- id: skill-ddd-value-object-pattern
+  path: .claude/skills/whydah-typelib-ddd-value-object-pattern/SKILL.md
+  kind: skill
+  intent: "What is the AssertionConcern/ValueObject base-class contract every DDD type extends, including the 'not set'/'notset' validation-bypass whitelist?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [AssertionConcern, ValueObject, assertArgumentWithSafeInput, not set, notset, DDD base class]
+  load_eligible: true
+
+- id: skill-id-name-url-value-objects
+  path: .claude/skills/whydah-typelib-id-name-url-value-objects/SKILL.md
+  kind: skill
+  intent: "Which base (AbstractId/AbstractName/AbstractUrl) should a new DDD value-object subclass extend, and what default length/safety checks does each one actually enforce?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [AbstractId, AbstractName, AbstractUrl, validateInput, value object subclass]
+  load_eligible: true
+
+- id: skill-ddd-customer-value-objects
+  path: .claude/skills/whydah-typelib-ddd-customer-value-objects/SKILL.md
+  kind: skill
+  intent: "What does each customer leaf value object in net.whydah.sso.ddd.model.customer (FirstName, LastName, Gender, NorwayCellPhone, PostalCode, TagName/TagValue/Tags) actually validate or silently pass through?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [FirstName, LastName, Gender, NorwayCellPhone, PostalCode, TagName, customer value object]
+  load_eligible: true
+
+- id: skill-input-validation-injection-defense
+  path: .claude/skills/whydah-typelib-input-validation-injection-defense/SKILL.md
+  kind: skill
+  intent: "What do Validator's isValidTextInput/isValidXMLInput/isValidJsonInput overloads actually block, and how does the XPath/NoSQL-injection and jsoup Safelist sanitization work?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [Validator, isValidTextInput, isValidXMLInput, isValidJsonInput, injection, jsoup, Safelist]
+  load_eligible: true
+
+- id: skill-regex-pattern-catalog-unicode-gotchas
+  path: .claude/skills/whydah-typelib-regex-pattern-catalog-unicode-gotchas/SKILL.md
+  kind: skill
+  intent: "Why do Validator.java's and Patterns.java's ~25 named regex patterns have inconsistent Nordic/Unicode character coverage, and what should a new or edited pattern check?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [DEFAULT_EMAIL_PATTERN, FULL_EMAIL_PATTERN2, Patterns.java, Unicode, Nordic characters, regex pattern]
+  load_eligible: true
+
+- id: skill-usertoken-xml-json-mapping
+  path: .claude/skills/whydah-typelib-usertoken-xml-json-mapping/SKILL.md
+  kind: skill
+  intent: "How do UserTokenMapper's four parse paths and the isSane() XML-injection guard work, and why might fromUserTokenXml/fromJson return null for well-formed input?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [UserTokenMapper, fromUserTokenXml, fromJson, isSane, UserTokenXpathHelper]
+  load_eligible: true
+
+- id: skill-applicationtoken-mapping
+  path: .claude/skills/whydah-typelib-applicationtoken-mapping/SKILL.md
+  kind: skill
+  intent: "How do ApplicationTokenMapper and ApplicationTokenXpathHelper parse ApplicationToken/ApplicationCredential XML, and where does this diverge from UserToken mapping?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [ApplicationTokenMapper, ApplicationTokenXpathHelper, ApplicationCredential, application token XML]
+  load_eligible: true
+
+- id: skill-useridentity-usercredential-mapping
+  path: .claude/skills/whydah-typelib-useridentity-usercredential-mapping/SKILL.md
+  kind: skill
+  intent: "What does each of UserIdentity, UserCredential, UserAggregate, and UserToken actually hold, and where does a mapper cast silently drop data between them?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [UserIdentity, UserCredential, UserAggregate, UserCredentialMapper, identity vs credential vs token]
+  load_eligible: true
+
+- id: skill-useraggregate-assembly
+  path: .claude/skills/whydah-typelib-useraggregate-assembly/SKILL.md
+  kind: skill
+  intent: "How is UserAggregate assembled from UserIdentity plus a separately-parsed roles array across UserAggregateMapper/UserIdentityMapper/UserAggregateXpathHelper, and what are the three documented bugs in that path?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [UserAggregate, UserAggregateMapper, UserAggregateXpathHelper, roles empty, cellPhone null]
+  load_eligible: true
+
+- id: skill-userrole-mapping
+  path: .claude/skills/whydah-typelib-userrole-mapping/SKILL.md
+  kind: skill
+  intent: "How does role-list parsing for UserApplicationRoleEntry work across UserRoleMapper vs the test-only UserRoleXpathHelper/UserRoleJsonPathHelper, and what field-fallback bugs exist there?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [UserRoleMapper, UserApplicationRoleEntry, UserRoleXpathHelper, UserRoleJsonPathHelper, role list parsing]
+  load_eligible: true
+
+- id: skill-xpath-jsonpath-base-utilities
+  path: .claude/skills/whydah-typelib-xpath-jsonpath-base-utilities/SKILL.md
+  kind: skill
+  intent: "What do the base XpathHelper/JsonPathHelper classes every type-specific *XpathHelper/*JsonpathHelper wraps actually do, and which methods silently return null instead of throwing?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [XpathHelper, JsonPathHelper, basehelpers, silent failure null]
+  load_eligible: true
+
+- id: skill-application-acl-model
+  path: .claude/skills/whydah-typelib-application-acl-model/SKILL.md
+  kind: skill
+  intent: "What are ApplicationACL's six access-rights constants, how do its two constructors seed accessRights differently, and does anything validate what goes into the list?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [ApplicationACL, accessRights, READ WRITE CREATE DELETE, OAUTH2_REDIRECT, SSO_REDIRECT]
+  load_eligible: true
+
+- id: skill-defcon-threatsignal-signaling
+  path: .claude/skills/whydah-typelib-defcon-threatsignal-signaling/SKILL.md
+  kind: skill
+  intent: "How do the DEFCON enum and ThreatSignal's JsonAnyGetter/JsonAnySetter extensible-bag pattern represent and emit security signals?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [DEFCON, ThreatSignal, JsonAnyGetter, JsonAnySetter, security signal]
+  load_eligible: true
+
+- id: skill-tag-legacy-encoding-scheme
+  path: .claude/skills/whydah-typelib-tag-legacy-encoding-scheme/SKILL.md
+  kind: skill
+  intent: "How does Tag's EscapeHelper-based char-escape codec pack name/value into one delimited string, and how does it detect and fall back for pre-escaping legacy tag strings?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [Tag.java, EscapeHelper, ApplicationTagMapper, legacy tag encoding]
+  load_eligible: true
+
+- id: skill-escape-sanitizer-helpers
+  path: .claude/skills/whydah-typelib-escape-sanitizer-helpers/SKILL.md
+  kind: skill
+  intent: "What does EscapeHelper actually do versus the dead Sanitizers class versus Validator, and when should each be used?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [EscapeHelper, Sanitizers, encode decode sanitize validate]
+  load_eligible: true
+
+- id: skill-crmcustomer-extension
+  path: .claude/skills/whydah-typelib-crmcustomer-extension/SKILL.md
+  kind: skill
+  intent: "How does the extensions/crmcustomer package (Customer, DeliveryAddress, EmailAddress, PhoneNumber, CustomerMapper) handle JSON, label/default-key resolution, and its own birthdate format?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [extensions.crmcustomer, Customer, DeliveryAddress, CustomerMapper, CRM customer JSON]
+  load_eligible: true
+
+- id: skill-useractivity-extension
+  path: .claude/skills/whydah-typelib-useractivity-extension/SKILL.md
+  kind: skill
+  intent: "How does UserActivityHelper (extensions/useractivity) parse and aggregate Whydah user-activity/session-log JSON, and what causes it to return null or empty?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [UserActivityHelper, extensions.useractivity, session log JSON, TimeLimitedCodeBlock]
+  load_eligible: true
+
+- id: skill-java-serialization-compat-testing
+  path: .claude/skills/whydah-typelib-java-serialization-compat-testing/SKILL.md
+  kind: skill
+  intent: "What is the serialVersionUID discipline and the *JavaSerializationTest/*CompabillityTest pattern for round-tripping UserToken/ApplicationToken through plain Java serialization (needed for Hazelcast in the STS)?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [serialVersionUID, JavaSerializationTest, CompabillityTest, Hazelcast, ObjectOutputStream]
+  load_eligible: true
+
+- id: skill-downstream-breaking-change-checklist
+  path: .claude/skills/whydah-typelib-downstream-breaking-change-checklist/SKILL.md
+  kind: skill
+  intent: "What must be grepped for, where, and in which casing, before renaming or removing an XML tag/attribute or JSON property name used by UserToken, UserAggregate, UserIdentity, ApplicationToken, or UserApplicationRoleEntry?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [breaking change, rename field, XML tag rename, JSON property rename, downstream impact]
+  load_eligible: true
+
+- id: skill-test-file-duplication-cleanup
+  path: .claude/skills/whydah-typelib-test-file-duplication-cleanup/SKILL.md
+  kind: skill
+  intent: "Which same-named test classes exist at two different package paths in this repo (ApplicationTagMapperTest, UserTokenLifespanTest), and do they actually test different scenarios rather than one being a stale duplicate?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [ApplicationTagMapperTest, UserTokenLifespanTest, duplicate test file, test file cleanup]
+  load_eligible: true
+
+- id: skill-ci-build-reality-check
+  path: .claude/skills/whydah-typelib-ci-build-reality-check/SKILL.md
+  kind: skill
+  intent: "What actually gates a PR on this repo today, given that GitHub Actions only runs CodeQL + knowledge.yaml signing and .travis.yml targets a dead Travis/Zulu-8 setup?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [CI, GitHub Actions, CodeQL, travis, mvn test, PR gate]
+  load_eligible: true
+
+- id: skill-release-and-versioning-process
+  path: .claude/skills/whydah-typelib-release-and-versioning-process/SKILL.md
+  kind: skill
+  intent: "How does the maven-release-plugin release flow (prepare-release / prepare-for-next-iteration, Whydah-TypeLib-x.y.z tags) actually work, and why is CHANGELOG.md a Sentinel-bot log rather than a human changelog?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [maven-release-plugin, release tag, CHANGELOG.md, Sentinel auto-fix, version bump]
+  load_eligible: true
+
+- id: skill-kcp-knowledge-yaml-maintenance
+  path: .claude/skills/whydah-typelib-kcp-knowledge-yaml-maintenance/SKILL.md
+  kind: skill
+  intent: "How does knowledge.yaml map to the actual net.whydah.sso.* package tree, where has that mapping drifted, and how does sign-kcp.yml re-sign it?"
+  scope: project
+  audience: [agent, developer]
+  triggers: [knowledge.yaml, sign-kcp, KCP manifest, manifest drift]
+  load_eligible: true
+
 relationships:
 - from: serialisation
   to: user-types
