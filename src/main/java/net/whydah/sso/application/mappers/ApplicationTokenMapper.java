@@ -58,7 +58,7 @@ public class ApplicationTokenMapper {
             appToken.setApplicationName(ApplicationTokenXpathHelper.getApplicationNameFromApplicationCredential(xml));
             appToken.setApplicationSecret(ApplicationTokenXpathHelper.getApplicationSecretFromApplicationCredential(xml));
             appToken.setExpires(String.valueOf(System.currentTimeMillis() + 100));
-            appToken.setApplicationTokenId(appToken.getMD5hash(appToken.getApplicationID() + appToken.getExpires()));
+            appToken.setApplicationTokenId(ApplicationToken.newApplicationTokenId());
         }
         return appToken;
     }

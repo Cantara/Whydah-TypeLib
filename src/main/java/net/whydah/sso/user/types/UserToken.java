@@ -13,11 +13,13 @@ import java.io.*;
 import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.security.*;
-import java.security.spec.X509EncodedKeySpec;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
 public class UserToken implements Serializable {
+    // Pinned to the value TypeLib 3.0.x/4.0.0 computed, so serialized tokens (e.g. in an STS
+    // Hazelcast cluster during a rolling upgrade) stay readable across versions.
+    private static final long serialVersionUID = -3170528027064212033L;
     private static final Logger log = LoggerFactory.getLogger(UserToken.class);
     private String defcon;
     private UserTokenId usertokenid = new UserTokenId(UUID.randomUUID().toString());
@@ -119,113 +121,11 @@ public class UserToken implements Serializable {
         return null;
     }
 
-    public String getEncryptedSignature(KeyPair keyRepresentation) {
-        if (keyRepresentation == null) {
-            return encryptedSignature;
-        }
-        String md5base = null2empty(getUid()) + null2empty(getPersonRef()) + null2empty(getUserTokenId()) + null2empty(getTimestamp())
-                + null2empty(getFirstName()) + null2empty(getLastName()) + null2empty(getEmail()) + null2empty(getCellPhone()) + null2empty(getSecurityLevel()) + null2empty(getIssuer());
-        for (UserApplicationRoleEntry userApplicationRoleEntry : getRoleList()) {
-            md5base = md5base + null2empty(userApplicationRoleEntry.getApplicationId()) +
-                    null2empty(userApplicationRoleEntry.getApplicationName()) +
-                    null2empty(userApplicationRoleEntry.getOrgName()) +
-                    null2empty(userApplicationRoleEntry.getRoleName()) +
-                    null2empty(userApplicationRoleEntry.getRoleValue());
-        }
-        try {
-            Signature dsa = Signature.getInstance("SHA1withDSA", "SUN");
-            dsa.initSign(keyRepresentation.getPrivate());
-            InputStream bufin = new ByteArrayInputStream(md5base.getBytes(Charset.forName("UTF8")));
-            byte[] buffer = new byte[1024];
-            int len;
-            while ((len = bufin.read(buffer)) >= 0) {
-                dsa.update(buffer, 0, len);
-            }
-            ;
-            bufin.close();
-            byte[] realSig = dsa.sign();
-            String base64signature = Base64.getEncoder().encodeToString(realSig);
-
-            byte[] byte_pubkey = keyRepresentation.getPublic().getEncoded();
-            System.out.println("\nBYTE KEY(serializing)::: " + byte_pubkey);
-
-            //converting byte to String
-            String str_key = Base64.getEncoder().encodeToString(byte_pubkey);
-            System.out.println("\nSTRING KEY(serializing)::" + str_key);
-            this.embeddedPublicKey = str_key;
-            this.encryptedSignature = base64signature;
-            return base64signature;
-        } catch (Exception e) {
-            log.error("Unable to encrypt", e);
-        }
-        return md5base;
-    }
-
-    public boolean verifySignature() {
-        return verifySignature(encryptedSignature, null);
-    }
-
-    public boolean verifySignature(KeyPair keyRepresentation) {
-        return verifySignature(encryptedSignature, keyRepresentation);
-    }
-
-    public boolean verifySignature(String base64signature, KeyPair keyRepresentation) {
-
-        PublicKey publicKey = null;
-        if (keyRepresentation == null && embeddedPublicKey != null) {
-            try {
-                System.out.println("\nSTRING KEY(serializing)::" + embeddedPublicKey);
-                byte[] byte_pubkey = Base64.getDecoder().decode(embeddedPublicKey);
-                System.out.println("BYTE KEY(deserializing)::" + byte_pubkey);
-
-
-//converting it back to public key
-                KeyFactory factory = KeyFactory.getInstance("DSA", "SUN");
-                publicKey = factory.generatePublic(new X509EncodedKeySpec(byte_pubkey));
-                System.out.println("FINAL OUTPUT" + publicKey);
-            } catch (Exception e) {
-                log.error("Unable to deserialize public key from token", e);
-            }
-        } else {
-            publicKey = keyRepresentation.getPublic();
-        }
-        String md5base = null2empty(getUid()) + null2empty(getPersonRef()) + null2empty(getUserTokenId()) + null2empty(getTimestamp())
-                + null2empty(getFirstName()) + null2empty(getLastName()) + null2empty(getEmail()) + null2empty(getCellPhone()) + null2empty(getSecurityLevel()) + null2empty(getIssuer());
-        for (UserApplicationRoleEntry userApplicationRoleEntry : getRoleList()) {
-            md5base = md5base + null2empty(userApplicationRoleEntry.getApplicationId()) +
-                    null2empty(userApplicationRoleEntry.getApplicationName()) +
-                    null2empty(userApplicationRoleEntry.getOrgName()) +
-                    null2empty(userApplicationRoleEntry.getRoleName()) +
-                    null2empty(userApplicationRoleEntry.getRoleValue());
-        }
-        try {
-            Signature sig = Signature.getInstance("SHA1withDSA", "SUN");
-
-            sig.initVerify(publicKey);
-
-            InputStream bufin = new ByteArrayInputStream(md5base.getBytes(Charset.forName("UTF8")));
-
-            byte[] buffer = new byte[1024];
-            int len;
-            while (bufin.available() != 0) {
-                len = bufin.read(buffer);
-                sig.update(buffer, 0, len);
-            }
-            ;
-
-            bufin.close();
-
-            byte[] sigToVerify = Base64.getDecoder().decode(base64signature.getBytes(Charset.forName("UTF8")));
-
-            boolean verifiesOK = sig.verify(sigToVerify);
-            return verifiesOK;
-        } catch (Exception e) {
-            log.error("Unable to verify signature");
-        }
-        return false;
-    }
-
-    //Used by usertoken.ftl
+    /**
+     * Unkeyed MD5 checksum of the token fields, written as {@code <hash type="MD5">} in the token XML.
+     * Anyone can recompute it, so it only detects accidental changes: it is NOT a signature and
+     * proves nothing about who issued the token.
+     */
     public String getMD5() {
         String md5base = null2empty(getUid()) + null2empty(getPersonRef()) + null2empty(getUserTokenId()) + null2empty(getTimestamp())
                 + null2empty(getFirstName()) + null2empty(getLastName()) + null2empty(getEmail()) + null2empty(getCellPhone()) + null2empty(getSecurityLevel()) + null2empty(getIssuer());
@@ -237,7 +137,6 @@ public class UserToken implements Serializable {
                     null2empty(userApplicationRoleEntry.getRoleValue());
 
         }
-        log.trace("===> MD5base: " + md5base);
         try {
             MessageDigest m = MessageDigest.getInstance("MD5");
             m.reset();
@@ -430,7 +329,7 @@ public class UserToken implements Serializable {
                 ", issuer='" + getIssuer() + '\'' +
                 ", roleList.size=" + getRoleList().size() +
                 ", embeddedPublicKey=" + embeddedPublicKey +
-                ", encryptedSignature='" + getEncryptedSignature(null) + '\'' +
+                ", encryptedSignature='" + getEncryptedSignature() + '\'' +
                 ", MD5='" + getMD5() + '\'' +
                 '}';
     }
