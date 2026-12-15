@@ -36,6 +36,11 @@ public class UserTokenMapper {
     public static final Logger log = LoggerFactory.getLogger(UserTokenMapper.class);
     public static final DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 
+    /**
+     * @deprecated Despite the name this is not a signature check: the MD5 hash is unkeyed and anyone
+     * who edits a token can recompute it. Verify tokens against STS instead.
+     */
+    @Deprecated
     public static boolean validateUserTokenMD5Signature(String xmltoken) {
         UserToken mappedToken = UserTokenMapper.fromUserTokenXml(xmltoken);
         String md5signature = mappedToken.getMD5();

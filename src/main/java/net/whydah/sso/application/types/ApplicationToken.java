@@ -7,12 +7,15 @@ import org.slf4j.LoggerFactory;
 
 import java.io.Serializable;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
 
 
 public class ApplicationToken implements Serializable {
+    // Pinned to the value TypeLib 3.0.x/4.0.0 computed, so serialized tokens stay readable across versions.
+    private static final long serialVersionUID = 8628981906645461586L;
     private final static Logger log = LoggerFactory.getLogger(ApplicationToken.class);
 
 
@@ -94,6 +97,8 @@ public class ApplicationToken implements Serializable {
         this.tags.addAll(tags);
     }
 
+    /** @deprecated MD5 is not suitable for anything security related; no longer used for token ids. */
+    @Deprecated
     public String getMD5hash(String t) {
         try {
             MessageDigest digest = java.security.MessageDigest.getInstance("MD5");
@@ -114,15 +119,28 @@ public class ApplicationToken implements Serializable {
         return result.toString();
     }
 
-    private String getApplicationTokenFromApplicationCredential(String appID) {
-        return getMD5hash(appID + Long.toString(expires.getMillisecondValue(), 10));
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    /**
+     * A new application token id: 128 random bits as 32 hex characters (the same shape the old
+     * MD5-based ids had). The id is the application's session credential, so it must not be
+     * derivable from the application id or the logon time.
+     */
+    public static String newApplicationTokenId() {
+        byte[] b = new byte[16];
+        RANDOM.nextBytes(b);
+        StringBuilder sb = new StringBuilder(32);
+        for (byte x : b) {
+            sb.append(Character.forDigit((x >> 4) & 0xf, 16)).append(Character.forDigit(x & 0xf, 16));
+        }
+        return sb.toString();
     }
 
     @Override
     public String toString() {
         return "ApplicationToken{" +
                 "applicationTokenId='" + getApplicationTokenId() + '\'' +
-                ", applicationSecret='" + getApplicationSecret() + '\'' +
+                ", applicationSecret='" + (getApplicationSecret() == null ? null : "*****") + '\'' +
                 ", applicationName='" + getApplicationName() + '\'' +
                 ", applicationID='" + getApplicationID() + '\'' +
                 ", tags='" + ApplicationTagMapper.toJson(getTags()) + '\'' +
